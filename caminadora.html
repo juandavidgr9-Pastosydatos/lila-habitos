@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Caminadora · Lila</title><link rel="icon" href="icon-192.png"><link rel="stylesheet" href="estilo.css"></head>
+<body><main id="app" style="padding-bottom:30px">
+<div class="top"><h1>Caminadora</h1></div>
+<div class="c miel" id="no" hidden><b>Este navegador no tiene Bluetooth.</b> En el iPhone abre esta misma página en Bluefy.</div>
+<div class="c menta" style="text-align:center"><p id="cest" role="status">Enciende la caminadora y acerca el teléfono.</p><div class="crono" id="ckm" style="font-size:64px">0.00</div><p>kilómetros</p>
+<div class="tri"><div><div class="num" id="cve">0</div><small>km/h</small></div><div><div class="num" id="cti">0:00</div><small>tiempo</small></div><div><div class="num" id="cin">0</div><small>% inclinación</small></div></div>
+<button class="pri an" id="con" style="margin-top:14px">Conectar</button><button class="an" id="cop" style="margin-top:8px">Copiar caminata</button><p id="cod" class="s" style="margin:12px 0 0;user-select:all;-webkit-user-select:all"></p></div>
+<div class="c rosa"><h3>La primera vez, pruébala sin subirte</h3><p style="margin:0">Con la banda andando lento y tú afuera, conecta y revisa que el botón STOP y la llave de seguridad la detengan. Si alguno no responde con la app conectada, no la uses conectada y anota los km a mano. Esta página nunca arranca la banda ni cambia la velocidad. Cierra Kinomap antes.</p></div>
+</main>
+<script src="caminadora.js"></script>
+<script>
+const $=i=>document.getElementById(i),N=n=>n.toLocaleString('es-CO',{maximumFractionDigits:1});let c=null,ul=0;
+const mmss=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
+$('no').hidden=Caminadora.hay();
+function ui(x){$('cest').textContent=x.estado;$('ckm').textContent=x.km.toFixed(2);$('cve').textContent=N(x.kmh);$('cti').textContent=mmss(x.seg);$('cin').textContent=N(x.inc);
+ if(x.km>0&&Date.now()-ul>5000){ul=Date.now();try{localStorage.setItem('cam',JSON.stringify({km:x.km,seg:x.seg,t:ul}))}catch(e){}}}
+try{const g=JSON.parse(localStorage.getItem('cam'));if(g&&Date.now()-g.t<36e5){c=new Caminadora(ui);c.km=g.km;c.seg=g.seg;c.estado='Recuperé la última caminata. Cópiala o vuelve a conectar.';ui(c)}}catch(e){}
+$('con').onclick=async()=>{const p=c;if(p)p.soltar();c=new Caminadora(ui);if(p){c.km=p.km;c.seg=p.seg}try{await c.conectar();navigator.wakeLock&&navigator.wakeLock.request('screen').catch(()=>{})}catch(e){c.vivo=false;c.estado=e.name==='NotFoundError'?'No elegiste caminadora. Revisa que esté encendida.':'No se pudo conectar. Cierra Kinomap, apaga y prende la caminadora y vuelve a intentar.';ui(c)}};
+$('cop').onclick=async()=>{if(!c||c.km<.01){$('cod').textContent='Todavía no hay distancia.';return}const t=codigoCam(c);$('cod').textContent=t;try{await navigator.clipboard.writeText(t);$('cest').textContent='Copiada. Abre Lila y toca Pegar caminata.';localStorage.removeItem('cam')}catch(e){$('cest').textContent='Mantén presionado el código para copiarlo.'}c.soltar();c=null};
+</script></body></html>
