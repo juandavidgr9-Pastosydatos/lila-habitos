@@ -85,6 +85,7 @@ function metaIng(S,f){const ini=S.ing.ini;if(!ini||f<=ini)return 60;
 function faltaBloque(d,k){const s=(d.seg&&d.seg[k]||0),f=[];const m=Math.ceil((BLO[k].m*60-s)/60);if(m>0)f.push(m+' min');
   if(k==='dic'&&!d.dicOk)f.push('un dictado calificado');if(k==='lec'&&!d.lecOk)f.push('las preguntas');
   if(k==='spk'&&(d.voz||0)<VOZ_MIN)f.push(Math.ceil((VOZ_MIN-(d.voz||0))/60)+' min de voz real');
+  if(k==='esc'&&!d.nueOk)f.push('las palabras nuevas');
   if(k==='esc'&&(d.pal||0)<PAL_MIN)f.push((PAL_MIN-(d.pal||0))+' palabras escritas');return f}
 const ingListo=(d,meta)=>!!d&&Object.keys(BLO).every(k=>!faltaBloque(d,k).length)&&segI(d)>=meta*60;
 function racha(S,hoy){let n=0,f=S.ing.dias[hoy]&&S.ing.dias[hoy].listo?hoy:mas(hoy,-1);while(S.ing.dias[f]&&S.ing.dias[f].listo){n++;f=mas(f,-1)}return n}
@@ -95,3 +96,8 @@ function rutinaHoy(S,hoy){
   if(u&&u.f===hoy)return{k:sig,por:'Ya hiciste fuerza hoy. Esta es la que sigue, después de un día de descanso.',hecha:true};
   if(u&&dif(u.f,hoy)===1)return{k:'S',por:'Ayer hiciste fuerza. Hoy va mejor caminar o movilidad; mañana sigue '+RUTINAS[sig].n.toLowerCase()+'.'};
   return{k:sig,por:u?'Toca por orden: la última fue '+RUTINAS[u.rut].n.toLowerCase()+'.':'Para empezar.'}}
+
+// Palabras nuevas del día: 5 profesionales y 3 del lugar, en orden
+const PRO=GLOS.filter(g=>g[0]==='pro').flatMap(g=>g[2]),LOC=GLOS.filter(g=>g[0]==='loc').flatMap(g=>g[2]);
+const nuevas=n=>[...PRO.slice(n*5,n*5+5),...LOC.slice(n*3,n*3+3)];
+const DIAS_NUE=Math.max(Math.ceil(PRO.length/5),Math.ceil(LOC.length/3));

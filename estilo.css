@@ -57,3 +57,4 @@ nav button[aria-current=page]{color:var(--fuerte);background:var(--lila2)}nav sv
 #aviso{position:fixed;left:16px;right:16px;bottom:calc(env(safe-area-inset-bottom) + 88px);max-width:520px;margin:auto;background:var(--ink);color:#fff;border-radius:16px;padding:13px 16px;font-weight:650;z-index:9}
 .pend{display:flex;align-items:center;gap:10px;width:100%;background:var(--ink);color:#fff;justify-content:space-between;margin-bottom:14px;text-align:left}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+.c.lila .fila>button{background:#fff}

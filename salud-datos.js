@@ -72,12 +72,3 @@ B:{n:"Espalda, pecho y brazos",m:35,e:["rem","pec","abr","hom","cur","tri"]},
 C:{n:"Cuerpo completo",m:35,e:["zan","reb","fle","una","bir","mar"]},
 S:{n:"Suave y movilidad",m:15,e:["gat","pus","cad","nin","bir"]}
 };
-const KU=[
-["ku1","Confirmar la fecha límite de mi programa de PhD (varios cierran entre diciembre y enero)"],
-["ku2","Escribirle al posible asesor o asesora"],
-["ku3","Separar fecha de TOEFL, IELTS o PTE"],
-["ku4","Pedir cartas de recomendación"],
-["ku5","Statement of purpose terminado y corregido"],
-["ku6","Títulos y notas traducidos"],
-["ku7","Aplicación enviada y pagada"],
-["ku8","I-20 y cita de visa F-1"]];

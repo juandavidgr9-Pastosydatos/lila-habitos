@@ -62,7 +62,7 @@ const DICTADOS=[
 ["By the time you graduate, many of the tools you learned will have been replaced.","What will remain is the ability to ask a precise question.","Methods come and go, whereas good judgment only grows with use.","That, in the end, is what a doctorate is meant to teach."]
 ];
 const SPEAKING=[
-["Introduce yourself to a KU professor you hope will supervise you.",["Who you are and what you have done","What problem you want to study","Why Kansas"]],
+["Introduce yourself to a visiting researcher at a conference.",["Who you are and what you do","What problem you study","A question for them"]],
 ["Describe a problem in your field that most people underestimate.",["What it is","Who is affected","What you would do about it"]],
 ["Do universities have a duty to serve the region around them?",["Your position","One concrete example","An objection and your answer"]],
 ["Explain a technical concept from your work to a ten-year-old.",["Use a comparison","Avoid jargon","Say why it matters"]],
@@ -86,17 +86,17 @@ const SPEAKING=[
 ["Should universities stop using standardized tests for admission?",["What tests measure","What they miss","Your proposal"]],
 ["Explain a process step by step: something you do every week.",["Order words: first, once, meanwhile","A common mistake","How to know it worked"]],
 ["Persuade a skeptical farmer to try a new practice.",["Start from his concern","Evidence he would trust","A small first step"]],
-["What would you ask a current PhD student at KU?",["Funding","Advisor and lab culture","Life in Lawrence"]],
+["What would you ask a senior PhD student in your group?",["Funding","Advisor and lab culture","Life in Manhattan"]],
 ["Talk about a tradition you would like to share with new friends.",["Its origin","How it is celebrated","Why it matters to you"]],
 ["Is failure really a good teacher?",["When yes","When not","What makes the difference"]],
-["Answer: Why should we admit you?",["Evidence, not adjectives","Fit with the program","What you will contribute"]]
+["What will you contribute to your research group?",["Evidence, not adjectives","A skill others lack","A first small goal"]]
 ];
 const ESCRITURA=[
 "Summarize today's reading in 60–90 words without copying any sentence.",
-"Write an email to a professor asking whether they are accepting students for fall 2027.",
+"Write an email to your major professor about your arrival date and first tasks.",
 "Agree or disagree: 'Most people work better alone.' Give one reason and one example.",
 "Rewrite today's main idea for a general audience.",
-"Write the opening paragraph of your statement of purpose.",
+"Write the opening paragraph of a literature review on lysine requirements.",
 "Describe a limitation of a study you know and suggest how to fix it.",
 "Write a polite email requesting a two-day extension.",
 "Use five of today's words in a short paragraph about your week.",

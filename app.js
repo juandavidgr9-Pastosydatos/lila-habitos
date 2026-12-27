@@ -1,12 +1,12 @@
 'use strict';
-const VER='1.0';
+const VER='1.1';
 const $=i=>document.getElementById(i),E=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 const MES=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'],DS=['dom','lun','mar','mié','jue','vie','sáb'];
 const bon=f=>{const d=aF(f);return DS[d.getDay()]+' '+d.getDate()+' de '+MES[d.getMonth()]};
 const num=(n,d=1)=>Number(n||0).toLocaleString('es-CO',{maximumFractionDigits:d});
 const base=()=>({v:1,ts:0,resp:0,cfg:{nombre:'',ciclo:28,dura:5,horm:false,inicios:[],km:10,pag:20,libros:12,hora:'19:00'},dias:{},ent:[],
-  ing:{ini:null,dias:{},vocab:[],propios:[],nDic:0,nLec:0,nSpk:0,nEsc:0},libros:[],habs:[{id:'agua',n:'Tomar agua'},{id:'dormir',n:'Dormir 7 horas o más'}],ku:{}});
+  ing:{ini:null,dias:{},vocab:[],propios:[],nDic:0,nLec:0,nSpk:0,nEsc:0,nNue:0},libros:[],habs:[{id:'agua',n:'Tomar agua'},{id:'dormir',n:'Dormir 7 horas o más'}],ku:{}});
 const junta=o=>{const b=base();return{...b,...o,cfg:{...b.cfg,...(o.cfg||{})},ing:{...b.ing,...(o.ing||{})}}};
 let S=base(),U={tab:'hoy',f:iso(),mes:iso().slice(0,7)};
 /* ---------- Guardado: IndexedDB + copia en localStorage ---------- */
@@ -135,7 +135,7 @@ async function pega(){let t='';try{t=await navigator.clipboard.readText()}catch(
   sumaKm(c.km,c.min,iso(new Date(c.ts)),'caminadora');S.ent[S.ent.length-1].cod=c.ts;U.cam=false;guarda();pinta(1);avisa('Guardada: '+num(c.km,2)+' km.')}
 /* ---------- INGLÉS ---------- */
 let blo=null,ult=0,act=0,habla=false,mic=null;
-const iD=()=>{const h=iso();if(!S.ing.ini)S.ing.ini=h;const d=S.ing.dias[h]||(S.ing.dias[h]={seg:{},meta:metaIng(S,h)});return d};
+const iD=()=>{const h=iso();if(S.ing.nNue>=DIAS_NUE&&S.ing.dias[h])S.ing.dias[h].nueOk=S.ing.dias[h].nueOk||1;if(!S.ing.ini)S.ing.ini=h;const d=S.ing.dias[h]||(S.ing.dias[h]={seg:{},meta:metaIng(S,h),nueOk:S.ing.nNue>=DIAS_NUE?1:0});return d};
 const lecs=()=>[...LECTURAS,...S.ing.propios];
 const dics=()=>[...DICTADOS.map(d=>d),...S.ing.propios.map(p=>frases(p.x)),...LECTURAS.map(l=>frases(l.x))];
 function revisa(d){if(!d.listo&&ingListo(d,d.meta)){d.listo=true;guarda();avisa('Hora completa. Racha: '+racha(S,iso())+(racha(S,iso())===1?' día.':' días.'))}}
@@ -144,7 +144,7 @@ setInterval(()=>{const t=Date.now();if(blo&&document.visibilityState==='visible'
     if($('pausa'))$('pausa').hidden=!!vivo}
   ult=t},1000);
 const txtFalta=(d,k)=>{const f=faltaBloque(d,k);return f.length?'Falta: '+f.join(', ')+'.':'Bloque completo. Puedes seguir o volver.'};
-V.ing=()=>{const h=iso();if(blo)return vBlo();const d=S.ing.dias[h]||{seg:{},meta:metaIng(S,h)},m=d.meta,s=segI(d),r=racha(S,h),fal=dif(h,'2027-08-01');
+V.ing=()=>{const h=iso();if(blo)return vBlo();if(U.glos)return vGlos();const d=S.ing.dias[h]||{seg:{},meta:metaIng(S,h)},m=d.meta,s=segI(d),r=racha(S,h),fal=dif(h,'2027-08-01');
   const v14=[...Array(14)].map((_,i)=>{const f=mas(h,i-13),x=S.ing.dias[f];return{f,m:Math.floor(segI(x)/60),l:x&&x.listo}});
   return cab('Inglés',`<span class="s">Racha: <b>${r} ${r===1?'día':'días'}</b></span>`)+
   `<div class="c lila"><div class="fila entre"><div><div class="crono">${Math.floor(s/60)}<span style="font-size:20px"> / ${m} min</span></div></div><b>${d.listo?'Hora cumplida':'Pendiente'}</b></div><div class="bar" style="margin:12px 0;background:#fff"><i style="width:${Math.min(100,s/m/.6)}%"></i></div>
@@ -152,9 +152,18 @@ V.ing=()=>{const h=iso();if(blo)return vBlo();const d=S.ing.dias[h]||{seg:{},met
   Object.entries(BLO).map(([k,b])=>{const f=faltaBloque(d,k),x=!f.length;return`<button class="bl" data-a="blo" data-v="${k}"><span class="pt" style="background:${b.c}">${x?'✓':b.m}</span><span>${b.n}<small>${x?'Completo, '+Math.floor((d.seg[k]||0)/60)+' min':'Falta: '+f.join(', ')}</small></span></button>`}).join('')+
   `<div class="c"><h2>Recordatorio diario</h2><p>Una página web no puede sonar sola en el iPhone. Este archivo pone la hora de inglés en tu Calendario, con dos alarmas por día hasta agosto de 2027.</p><div class="fila"><input type="time" class="x" data-c="hora" aria-label="Hora de estudio" value="${S.cfg.hora}"><button class="pri" data-a="ics">Poner en Calendario</button></div></div>
   <div class="c"><h2>Últimos 14 días</h2><div class="sem" style="gap:3px">${v14.map(x=>`<div class="${x.l?'h':''}" style="font-size:12px"><i style="height:${Math.min(80,x.m*.9)}px"></i>${aF(x.f).getDate()}</div>`).join('')}</div><p class="s" style="margin:8px 0 0">Morado fuerte: hora completa.</p></div>
-  <div class="c miel"><h2>Meta: Kansas, agosto de 2027</h2><p><b>Faltan ${fal} días.</b> Puntaje para entrar sin inglés adicional (Full Proficiency):</p><ul><li>TOEFL iBT, escala nueva: 4.5, y 4.5 en cada parte</li><li>TOEFL iBT, escala anterior: 80, y 20 en cada parte</li><li>IELTS Academic: 6.5, y 6.0 en cada parte</li><li>PTE Academic: 60, y 55 en cada parte</li></ul><p>Los resultados deben tener menos de 2 años. Para ser asistente de docencia piden más en speaking: IELTS 7, TOEFL 22 (antes de enero de 2026) o SPEAK 50.</p>
-  ${KU.map(k=>`<label class="chk"><input type="checkbox" data-c="ku" data-v="${k[0]}" ${S.ku[k[0]]?'checked':''}><span>${k[1]}</span></label>`).join('')}<p class="s"><a href="https://gradapply.ku.edu/english-requirements" target="_blank" rel="noopener">Requisitos de inglés de KU</a>, consultados el 27 de diciembre de 2026. Confirma los de tu programa.</p></div>
+  <button class="bl" data-a="glos"><span class="pt" style="background:#CDBBF0">Aa</span><span>Diccionario K-State<small>${PRO.length} términos de nutrición porcina y ${LOC.length} para vivir en Manhattan</small></span></button>
+  <div class="c miel"><h2>Kansas State, agosto de 2027</h2><p><b>Faltan ${fal} días</b> para el 1 de agosto.</p>${LLEGADA.map(k=>`<label class="chk"><input type="checkbox" data-c="ku" data-v="${k[0]}" ${S.ku[k[0]]?'checked':''}><span>${k[1]}</span></label>`).join('')}
+  <details><summary>Datos útiles de Manhattan</summary><ul><li><b>Bus:</b> aTa Bus, gratis dentro del campus con el carné</li><li><b>Mercado:</b> Aldi es la opción económica; Dillons, Hy-Vee y Walmart tienen más variedad. La Estrella es tienda internacional</li><li><b>Salud:</b> Lafene Health Center es la clínica del campus. Emergencias: 911</li><li><b>Clima:</b> máximas promedio cerca de 5 °C en invierno y 33 °C en verano</li><li><b>Banco:</b> pasaporte, I-20, carné y contrato de vivienda firmado</li><li><b>Carro:</b> el seguro es obligatorio</li></ul></details>
+  <p class="s">Para ser asistente de docencia piden speaking: SPEAK 50, IELTS 7 o TOEFL 4.5 (22 si fue antes del 21 de enero de 2026).</p><p class="s">Fuentes: <a href="https://www.k-state.edu/grad/admissions/incoming-students/getting-started/docs/International-Student-Arrival-Guide.pdf" target="_blank" rel="noopener">guía de llegada</a>, <a href="https://www.k-state.edu/grad/admissions/incoming-students/getting-started/docs/K-State-New-Intl-Grad-Students-Checklist.pdf" target="_blank" rel="noopener">lista de posgrado</a> y <a href="https://www.k-state.edu/elp/about/departments/speak-testing.html" target="_blank" rel="noopener">SPEAK</a>, consultadas el 27 de diciembre de 2026.</p></div>
   <div class="c"><details><summary>Agregar mis propios textos (${S.ing.propios.length})</summary><p class="s">Pega el resumen de un artículo de tu tema. Entra a las lecturas y a los dictados.</p><form data-s="propio"><label for="pt">Título</label><input id="pt" name="t" required maxlength="120"><label for="px">Texto en inglés</label><textarea id="px" name="x" required minlength="80"></textarea><button class="an" style="margin-top:10px">Agregar</button></form>${S.ing.propios.map((p,i)=>`<div class="fila entre"><span class="x">${E(p.t)}</span><button class="pl" data-a="qprop" data-v="${i}">Quitar</button></div>`).join('')}</details></div>`};
+const fT=t=>`<div class="fila" style="padding:10px 0;border-bottom:1px solid var(--linea);align-items:flex-start"><div class="x"><b lang="en">${E(t[0])}</b><br>${E(t[1])}<br><small lang="en">${E(t[2])}</small></div><button data-a="oirt" data-v="${E(t[0]+'. '+t[2])}" aria-label="Escuchar ${E(t[0])}">Oír</button></div>`;
+const sinT=t=>t.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+const gLista=()=>{const q=sinT(U.q||'').trim();const r=GLOS.map(g=>[g[0],g[1],g[2].filter(t=>!q||sinT(t.join(' ')).includes(q))]).filter(g=>g[2].length);return r.map(g=>`<details ${q?'open':''}><summary>${g[1]} (${g[2].length})</summary>${g[2].map(fT).join('')}</details>`).join('')||'<p>No está. Puedes agregarla en Vocabulario y escritura.</p>'};
+const CONV={lb:['Libras','kilos',x=>x*.45359237],kg:['Kilos','libras',x=>x/.45359237],f:['°F','°C',x=>(x-32)/1.8],c:['°C','°F',x=>x*1.8+32],mi:['Millas','kilómetros',x=>x*1.609344],bu:['Bushels de maíz','kilos',x=>x*56*.45359237],bs:['Bushels de soya','kilos',x=>x*60*.45359237],tn:['Toneladas cortas (US)','kilos',x=>x*907.18474]};
+const convT=()=>{const c=CONV[U.cu||'lb'],n=parseFloat(String(U.cv??'10').replace(',','.'));return isFinite(n)?num(n,2)+' '+c[0].toLowerCase().replace('°f','°F').replace('°c','°C')+' = '+num(c[2](n),2)+' '+c[1]:'Escribe un número'};
+function vGlos(){return cab('Diccionario','<button data-a="xglos">Volver</button>')+`<div class="c"><input data-i="gq" type="search" placeholder="Buscar en inglés o español" aria-label="Buscar" value="${E(U.q)}"><div id="glista" style="margin-top:10px">${gLista()}</div></div>
+  <div class="c menta"><h2>Convertir unidades</h2><div class="dos"><input data-i="cv" inputmode="decimal" aria-label="Cantidad" value="${E(U.cv??'10')}"><select data-c="cu" aria-label="Unidad">${Object.keys(CONV).map(k=>`<option value="${k}" ${(U.cu||'lb')===k?'selected':''}>${CONV[k][0]}</option>`).join('')}</select></div><p id="cres" class="num" style="font-size:20px;margin:14px 0 0">${convT()}</p></div>`}
 function vBlo(){const d=iD();return`<div class="top"><h1>${BLO[blo].n}</h1><button data-a="xblo">Volver</button></div><div class="c" style="background:${BLO[blo].c}66"><div class="fila entre"><div class="crono" id="crono">${mmss(d.seg[blo]||0)}</div><b>meta ${BLO[blo].m} min</b></div><p id="falta" style="margin:8px 0 0">${txtFalta(d,blo)}</p><p id="pausa" class="mal" hidden style="margin:6px 0 0">Reloj en pausa. Toca la pantalla para seguir.</p></div>`+B[blo](d)}
 /* Voz del teléfono */
 let voces=[];const cargaV=()=>{voces=window.speechSynthesis?speechSynthesis.getVoices().filter(v=>/^en[-_]US/i.test(v.lang)):[]};if(window.speechSynthesis){cargaV();speechSynthesis.onvoiceschanged=cargaV}
@@ -180,7 +189,8 @@ spk(d){const i=S.ing.nSpk%SPEAKING.length,p=SPEAKING[i];const l=lecs()[S.ing.nLe
   <div class="c"><h2>Imita la voz</h2><p class="txt" lang="en">${E(pr)}</p><div class="fila env"><button data-a="oirp">Escuchar lento</button><button data-a="prosig">Otra frase</button></div>
   <label for="pro">Prueba de pronunciación</label><textarea id="pro" lang="en" data-i="pron" autocorrect="off" placeholder="Pon el teclado en inglés, toca su micrófono y lee la frase"></textarea><button class="an" data-a="proc" style="margin-top:8px">Ver qué entendió</button><div id="pror" class="dif"></div></div>`},
 esc(d){const h=iso(),V=S.ing.vocab.filter(v=>v.nx<=h),v=V[0];const i=d.escI??(d.escI=S.ing.nEsc++%ESCRITURA.length);
-  return`<div class="c"><h2>Repaso: ${V.length} ${V.length===1?'palabra':'palabras'}</h2>${v?`<p class="num" style="font-size:24px" >${E(v.m)}</p>${U.ver?`<p class="txt" lang="en"><b>${E(v.w)}</b></p><div class="dos"><button data-a="vno">No la sabía</button><button class="pri" data-a="vsi">La sabía</button></div>`:`<p>Dila en inglés en voz alta y luego comprueba.</p><button class="an" data-a="vver">Ver respuesta</button>`}`:`<p class="s">${S.ing.vocab.length?'Nada pendiente. Las palabras vuelven a los 1, 3, 7, 16 y 35 días.':'Las palabras llegan aquí cuando completas una lectura.'}</p>`}
+  const N=nuevas(S.ing.nNue-(d.nueOk?1:0));
+  return (N.length&&S.ing.nNue-(d.nueOk?1:0)<DIAS_NUE?`<div class="c lila"><h2>Palabras nuevas de hoy</h2><p>5 de nutrición porcina y 3 para vivir en Manhattan. Escucha cada una y repítela en voz alta.</p>${N.map(fT).join('')}${d.nueOk?'<p class="ok" style="margin:12px 0 0">Ya están en tu repaso.</p>':'<button class="pri an" style="margin-top:12px" data-a="nueok">Ya las repetí, pasar a repaso</button>'}</div>`:'')+`<div class="c"><h2>Repaso: ${V.length} ${V.length===1?'palabra':'palabras'}</h2>${v?`<p class="num" style="font-size:24px" >${E(v.m)}</p>${U.ver?`<p class="txt" lang="en"><b>${E(v.w)}</b></p><div class="dos"><button data-a="vno">No la sabía</button><button class="pri" data-a="vsi">La sabía</button></div>`:`<p>Dila en inglés en voz alta y luego comprueba.</p><button class="an" data-a="vver">Ver respuesta</button>`}`:`<p class="s">${S.ing.vocab.length?'Nada pendiente. Las palabras vuelven a los 1, 3, 7, 16 y 35 días.':'Las palabras llegan aquí cuando completas una lectura.'}</p>`}
   <details><summary>Agregar palabra</summary><form data-s="voc"><div class="dos"><div><label for="vw">Inglés</label><input id="vw" name="w" lang="en" required></div><div><label for="vm">Español</label><input id="vm" name="m" required></div></div><button class="an" style="margin-top:8px">Agregar</button></form></details></div>
   <div class="c"><h2>Escribe</h2><p class="txt" lang="en">${ESCRITURA[i]}</p><textarea style="min-height:190px" lang="en" data-i="esct" aria-label="Tu texto en inglés">${E(d.esc)}</textarea><p class="s" id="pal">${d.pal||0} palabras, mínimo ${PAL_MIN}</p><button class="an" data-a="copesc">Copiar para que Claude lo corrija</button></div>`}};
 const dHTML=(a,b)=>compara(a,b||'').r.map(([k,w])=>k==='ok'?E(w):k==='falta'?`<u>${E(w)}</u>`:`<s>${E(w)}</s>`).join(' ');
@@ -233,7 +243,7 @@ async function pdfCiclo(){if(!window.jspdf)await new Promise((r,x)=>{const s=doc
 const reg=()=>{const d=dia(U.f);return d.c||(d.c={})};
 const libro=()=>S.libros.find(x=>x.id===U.lib);
 const A={
- tab(v){$('aviso').hidden=true;if(v!=='ing'){blo=null;window.speechSynthesis?.cancel()}if(v===U.tab){U.lib=null;blo=null}U.tab=v;pinta(1)},
+ tab(v){$('aviso').hidden=true;if(v!=='ing'){blo=null;window.speechSynthesis?.cancel()}U.glos=0;if(v===U.tab){U.lib=null;blo=null}U.tab=v;pinta(1)},
  qhab(v){S.habs=S.habs.filter(x=>x.id!==v);guarda();pinta()},
  cic(v,e){const c=reg(),k=e.dataset.k;if(e.dataset.m){const s=new Set(c[k]||[]);s.has(v)?s.delete(v):s.add(v);c[k]=[...s];U.mas=1}else{const x=k==='ener'?+v:v;c[k]===x?delete c[k]:c[k]=x;if(k==='flujo'&&!SANGRA.includes(c.flujo)){delete c.prod;delete c.cambio;delete c.coag}}guarda();pinta()},
  nadac(){Object.assign(reg(),{flujo:'Nada',dolor:0});guarda();pinta();avisa('Guardado.')},borrac(){if(confirm('¿Borrar el registro de este día?')){delete S.dias[U.f].c;guarda();pinta()}},
@@ -256,6 +266,7 @@ const A={
  mic(){mic?(paraMic(),pinta()):graba()},spksig(){if(mic)paraMic();S.ing.nSpk++;if(U.audio)URL.revokeObjectURL(U.audio);U.audio=null;guarda();pinta(1)},
  oirp(){const l=lecs()[S.ing.nLec%lecs().length],F=frases(l.x);di(F[(U.pro||0)%F.length],.6)},prosig(){U.pro=(U.pro||0)+1;pinta()},
  proc(){const l=lecs()[S.ing.nLec%lecs().length],F=frases(l.x),t=F[(U.pro||0)%F.length],r=compara(t,$('pro').value);$('pror').innerHTML=`<p style="margin-top:10px"><b>${r.pct} % entendido</b><br>${dHTML(t,$('pro').value)}</p>`},
+ glos(){U.glos=1;pinta(1)},xglos(){U.glos=0;pinta(1)},oirt(v){di(v,.7)},nueok(){const d=iD();if(d.nueOk)return;for(const t of nuevas(S.ing.nNue))if(!S.ing.vocab.some(x=>x.w===t[0]))S.ing.vocab.push({w:t[0],m:t[1],b:0,nx:iso()});d.nueOk=1;S.ing.nNue++;revisa(d);guarda();pinta(1)},
  vver(){U.ver=1;pinta()},vsi(){voc(1)},vno(){voc(0)},copesc(){const t=iD().esc||'';if(!t.trim())return avisa('Escribe algo primero.');copia('Corrige este texto en inglés a nivel C1 académico. Muéstrame cada error, por qué lo es y una versión mejorada:\n\n'+t,'Copiado. Pégalo en un chat con Claude.')},
  ics,qprop(v){S.ing.propios.splice(+v,1);guarda();pinta()},
  lib(v){U.lib=v;pinta(1)},xlib(){U.lib=null;pinta(1)},est(v){libro().nota=+v;guarda();pinta()},qcita(v){libro().citas.splice(+v,1);guarda();pinta()},
@@ -271,11 +282,12 @@ document.addEventListener('input',e=>{const t=e.target,i=t.dataset.i;if(!i)retur
   if(i==='dolor'){reg().dolor=+v;$('dolv').textContent=v}
   else if(['sueno','temp'].includes(i)){const c=reg();v===''?delete c[i]:c[i]=+v}else if(['med','nota'].includes(i))reg()[i]=v;
   else if(i==='serr'){U.rut.ej[t.dataset.k][t.dataset.v].r=parseInt(v)||0;return}
-  else if(i==='dict')iD().dicW.b=v;else if(i==='resu')iD().lecW.t=v;else if(i==='pron')return;
+  else if(i==='dict')iD().dicW.b=v;else if(i==='resu')iD().lecW.t=v;else if(i==='pron')return;else if(i==='gq'){U.q=v;$('glista').innerHTML=gLista();return}else if(i==='cv'){U.cv=v;$('cres').textContent=convT();return}
   else if(i==='esct'){const d=iD();d.esc=v;d.pal=v.split(/\s+/).filter(w=>/[a-z]/i.test(w)).length;$('pal').textContent=d.pal+' palabras, mínimo '+PAL_MIN;revisa(d)}
   else if(i==='cfg'){if(t.dataset.n){const n=+v;if(!(n>=+t.min&&n<=+t.max))return;S.cfg[t.dataset.k]=n}else S.cfg[t.dataset.k]=v}
   guarda()});
 document.addEventListener('change',e=>{const t=e.target,c=t.dataset.c,v=t.dataset.v;if(t.dataset.i==='dolor')return pinta();if(!c)return;const h=iso();
+  if(c==='cu'){U.cu=t.value;$('cres').textContent=convT();return}
   if(c==='hab'){const d=dia(h);(d.h||(d.h={}))[v]=t.checked}else if(c==='fecha'){if(t.value&&t.value<=h){U.f=t.value;pinta()}return}
   else if(c==='impide'){reg().impide=t.checked;guarda();return pinta()}else if(c==='desc'){dia(h).desc=t.checked}
   else if(c==='ser'){U.rut.ej[t.dataset.k][v].ok=t.checked;return}else if(c==='serc'){U.rut.ej[t.dataset.k][v].c=t.value;return}
